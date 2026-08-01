@@ -1,0 +1,16 @@
+Plan - 
+  Heat function - 
+    1) get outside temp - get this from an API
+    2) get inside temp - get this from an API related to the hallway temp
+ 
+  Decision function - 
+    1) should we have the doors and windows open or not?
+    2) if already open do nothing, if not give an alert to say open or close
+
+  Alert function - I don't know how to do this bit, therefore I will need to think more about this
+    1) 
+  
+  Interface functions - this should be simple - again I don't know how this works
+    1) passing information to inform user location and details of their temperature unit (e.g. nest)
+
+
