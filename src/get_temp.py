@@ -35,5 +35,6 @@ def get_external_temp(latitude: float, longitude: float) -> list[WeatherApiRespo
     return responses
 
 
-def get_internal_temp():
-    pass
+def get_internal_temp() -> int:
+    # hardcoded value for now, the nest integration will be the last thing I do
+    return 20

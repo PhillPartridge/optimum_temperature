@@ -2,15 +2,20 @@ Plan -
   Heat function - 
     1) get outside temp - get this from an API
     2) get inside temp - get this from an API related to the hallway temp
+
+  Coordindates function - 
+    1) who is going to know their Coordindates? No one, therefore you need to be able to pass your location, either city or specific house number and it will return Coordindates which it will pass into the heat function.
+    2) this needs to be done once and the information stored, not always called
  
   Decision function - 
     1) should we have the doors and windows open or not?
     2) if already open do nothing, if not give an alert to say open or close
+    3) to make sure we do not make api calls where not needed we can look at the weather forecast, therefore we are not requesting where we don't need to and we are more efficient
 
-  Alert function - I don't know how to do this bit, therefore I will need to think more about this
-    1) 
+  Alert function -
+    1) I will push a notification via https://ntfy.sh/
   
-  Interface functions - this should be simple - again I don't know how this works
-    1) passing information to inform user location and details of their temperature unit (e.g. nest)
+  Interface functions - 
+    1) I do not want to make this more than it is, needs to be simple, pass arguments from user and away
 
 
