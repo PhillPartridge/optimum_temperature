@@ -1,0 +1,11 @@
+Decision function - 
+    1) should we have the doors and windows open or not?
+    2) if already open do nothing, if not give an alert to say open or close
+    3) to make sure we do not make api calls where not needed we can look at the weather forecast, therefore we are not requesting where we don't need to and we are more efficient
+
+We need keep track of if the doors are open or not
+
+We need to decide to open or not
+
+it would be good to not make lots of api calls, therefore it would be good to check the weather ahead of time and only make calls when needed, more checks at more appropriate times
+
