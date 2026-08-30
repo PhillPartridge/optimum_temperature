@@ -5,6 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
+Claude.md
 
 # Virtual environments
 .venv
