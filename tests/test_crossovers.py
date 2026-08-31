@@ -3,7 +3,9 @@ from datetime import datetime
 from constants import LONDON, Rules
 from decisions import (
     build_crossovers,
+    build_plan,
     is_near_crossover,
+    is_plan_stale,
     next_crossover,
     parse_hour,
 )
@@ -112,3 +114,36 @@ def test_not_near_a_crossover_in_the_dead_middle():
 
 def test_forecast_times_are_treated_as_london_time():
     assert parse_hour("2026-08-30T13:00") == london(13)
+
+
+def test_a_missing_plan_is_stale():
+    assert is_plan_stale({}, london(8)) is True
+
+
+def test_a_plan_from_a_different_day_is_stale():
+    assert is_plan_stale({"date": "2026-08-29"}, london(8)) is True
+
+
+def test_a_plan_from_today_is_not_stale():
+    assert is_plan_stale({"date": "2026-08-30"}, london(8)) is False
+
+
+def test_build_plan_bundles_forecast_and_crossovers():
+    temps = hourly(16.0, 17.0, 22.0, 24.0, 25.0, 24.0, 18.0, 17.0)
+
+    plan = build_plan(temps, internal_temp=20.0, now=london(7))
+
+    assert plan["date"] == "2026-08-30"
+    assert plan["forecast_max"] == 25.0
+    assert plan["is_hot_day"] is False  # 25.0 is below the default 28.0 gate
+    assert plan["briefing_sent"] is False
+    assert plan["hourly"] == temps
+    assert plan["crossovers"] == build_crossovers(temps, internal_temp=20.0)
+
+
+def test_build_plan_flags_a_hot_day():
+    temps = hourly(29.0, 30.0, 31.0)
+
+    plan = build_plan(temps, internal_temp=20.0, now=london(7))
+
+    assert plan["is_hot_day"] is True

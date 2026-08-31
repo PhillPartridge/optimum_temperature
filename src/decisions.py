@@ -121,3 +121,32 @@ def is_near_crossover(
     return any(
         abs(parse_hour(crossover["time"]) - now) <= window for crossover in crossovers
     )
+
+
+def is_temp_high_enough(forecast_max_temp: float, rules: Rules = Rules()) -> bool:
+    return forecast_max_temp >= rules.min_hot_temp
+
+
+def is_plan_stale(plan: dict, now: datetime) -> bool:
+    """A plan is only good for the London calendar day it was built on."""
+    return plan.get("date") != now.date().isoformat()
+
+
+def build_plan(
+    hourly: list[dict],
+    internal_temp: float,
+    now: datetime,
+    rules: Rules = Rules(),
+) -> dict:
+    """Turn today's forecast into the one thing main.py needs to check per run."""
+    forecast_max = max(hour["temp"] for hour in hourly)
+
+    return {
+        "date": now.date().isoformat(),
+        "forecast_max": forecast_max,
+        "is_hot_day": is_temp_high_enough(forecast_max, rules),
+        "generated_at": now.isoformat(),
+        "briefing_sent": False,
+        "hourly": hourly,
+        "crossovers": build_crossovers(hourly, internal_temp, rules),
+    }

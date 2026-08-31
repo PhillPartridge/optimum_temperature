@@ -1,17 +1,21 @@
 import argparse
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-from get_coords import get_coords
-from get_temp import (
-    get_external_temp,
-    get_forecast_max_temp,
-    get_internal_temp,
-    is_temp_high_enough,
+from constants import LONDON
+from day_plan import load_day_plan, save_day_plan
+from decisions import (
+    build_plan,
+    is_door_open,
+    is_near_crossover,
+    is_plan_stale,
+    to_open_door,
 )
-from decisions import is_door_open, to_open_door
+from get_coords import get_coords
+from get_temp import get_external_temp, get_hourly_forecast, get_internal_temp
 
 
 def main():
@@ -21,11 +25,21 @@ def main():
     parser.add_argument("city", help="Your city, e.g. 'Manchester'")
     args = parser.parse_args()
 
+    now = datetime.now(LONDON)
     latitude, longitude = get_coords(args.city)
 
-    forecast_max = get_forecast_max_temp(latitude, longitude)
-    if not is_temp_high_enough(forecast_max):
-        print(f"Forecast max is {forecast_max:.1f}C, not hot enough today. Nothing to do.")
+    plan = load_day_plan()
+    if is_plan_stale(plan, now):
+        hourly = get_hourly_forecast(latitude, longitude)
+        plan = build_plan(hourly, get_internal_temp(), now)
+        save_day_plan(plan)
+
+    if not plan["is_hot_day"]:
+        print(f"Forecast max is {plan['forecast_max']:.1f}C, not hot enough today. Nothing to do.")
+        return
+
+    if not is_near_crossover(plan["crossovers"], now):
+        print("Not near a predicted crossover yet. Nothing to do.")
         return
 
     external_temp = get_external_temp(latitude, longitude)

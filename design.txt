@@ -36,10 +36,16 @@ last_alert_at belongs with door state, not with the plan.
 
 3. The sustained-crossover rule
 -------------------------------
-Walk the hourly series, seeded with the current door state, and call to_open_door()
-on each forecast hour - the same function used for live decisions. Because it
-returns is_open inside the deadband, hysteresis falls out naturally and the series
-cannot oscillate on noise.
+Walk the hourly series, seeded with the doors shut (the real overnight state), and
+call to_open_door() on each forecast hour - the same function used for live
+decisions. Because it returns is_open inside the deadband, hysteresis falls out
+naturally and the series cannot oscillate on noise.
+
+CHANGED FROM THE ORIGINAL DESIGN: this used to say "seeded with the current door
+state" (i.e. build_plan would take door_state as an argument). Built as a fixed
+"always shut overnight" seed instead, so a day's plan is a pure function of the
+forecast alone - reproducible and testable without needing real-world state at
+build time. Decided when writing build_crossovers, confirmed 31/08.
 
 A crossover is any hour where desired[h] != desired[h-1] AND the new value holds
 for at least sustained_hours consecutive hours. Anything shorter is a blip.
@@ -83,7 +89,7 @@ Notes:
 
   if is_plan_stale(plan):
       hourly = get_hourly_forecast(coords)     <-- THE one call of the day
-      plan   = build_plan(hourly, internal, door_state)
+      plan   = build_plan(hourly, internal, now)
       save_day_plan(plan)
 
   if not plan.is_hot_day:            exit      cool day: 1 call, done

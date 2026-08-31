@@ -1,4 +1,4 @@
-from constants import Config, Rules
+from constants import Config
 import openmeteo_requests
 
 import requests_cache
@@ -72,27 +72,6 @@ def get_external_temp(latitude: float, longitude: float) -> float:
 
     # temperature_2m is first in the "current" list above
     return float(responses[0].Current().Variables(0).Value())
-
-
-def get_forecast_max_temp(latitude: float, longitude: float) -> float:
-    config = Config()
-    openmeteo = openmeteo_requests.Client(session=_build_session())
-
-    params = {
-        "latitude": latitude,
-        "longitude": longitude,
-        "models": config.weather_model,
-        "daily": ["temperature_2m_max"],
-        "timezone": config.timezone,
-        "forecast_days": 1,
-    }
-    responses = openmeteo.weather_api(config.weather_url, params=params)
-    daily = responses[0].Daily()
-    return float(daily.Variables(0).ValuesAsNumpy()[0])
-
-
-def is_temp_high_enough(forecast_max_temp: float, rules: Rules = Rules()) -> bool:
-    return forecast_max_temp >= rules.min_hot_temp
 
 
 def get_internal_temp() -> int:
