@@ -17,6 +17,8 @@ I am learning as I go. Getting this finished quickly is not the goal, so:
   made, tell me what it is and what you would pick and why, and let me decide.
 - Do not go and implement later steps of a plan just because the plan is agreed.
   Agreeing the design is not the same as asking for it all to be built.
+- Make the plan extremely concise. Sacrifice grammar for the sake of concision.
+- At the end of each plan, give me a list of unresolved questions to answer, if any.
 
 ## Project conventions
 

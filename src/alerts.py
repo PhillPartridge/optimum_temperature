@@ -26,3 +26,7 @@
 # design.txt ties "record advice + timestamp, set is_open optimistically" to the
 # alert actually being sent - so that persistence call belongs in here (or
 # wherever should_alert's caller lives), not in main.py.
+
+
+def send_alert(message: str) -> None:
+    requests.post("https://ntfy.sh/mytopic", data=message.encode(encoding="utf-8"))
