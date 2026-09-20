@@ -1,8 +1,9 @@
 import json
 from datetime import datetime
-from pathlib import Path
 
-DOOR_FILE = Path("door_state.json")
+from constants import STATE_DIR
+
+DOOR_FILE = STATE_DIR / "door_state.json"
 
 DEFAULT_STATE = {
     "is_open": False,
@@ -24,4 +25,5 @@ def save_door_state(is_open: bool, now: datetime) -> None:
     if is_open != state["is_open"]:
         state["changed_at"] = now.isoformat()
     state["is_open"] = is_open
+    DOOR_FILE.parent.mkdir(parents=True, exist_ok=True)
     DOOR_FILE.write_text(json.dumps(state))

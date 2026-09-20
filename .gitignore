@@ -9,3 +9,10 @@ CLAUDE.md
 
 # Virtual environments
 .venv
+
+# State and caches - these now live in ~/.local/state/optimum_temperature/.
+# Listed so the old repo-root copies cannot be committed again by accident.
+location.json
+door_state.json
+day_plan.json
+.cache.sqlite

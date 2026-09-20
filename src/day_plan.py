@@ -1,7 +1,8 @@
 import json
-from pathlib import Path
 
-DAY_PLAN_FILE = Path("day_plan.json")
+from constants import STATE_DIR
+
+DAY_PLAN_FILE = STATE_DIR / "day_plan.json"
 
 
 def load_day_plan() -> dict:
@@ -11,4 +12,5 @@ def load_day_plan() -> dict:
 
 
 def save_day_plan(plan: dict) -> None:
+    DAY_PLAN_FILE.parent.mkdir(parents=True, exist_ok=True)
     DAY_PLAN_FILE.write_text(json.dumps(plan))

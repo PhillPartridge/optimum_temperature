@@ -9,3 +9,36 @@ We need to decide to open or not
 
 it would be good to not make lots of api calls, therefore it would be good to check the weather ahead of time and only make calls when needed, more checks at more appropriate times
 
+
+2026-09-20 - Where the JSON state files live
+--------------------------------------------
+Decision: all four state files move to ~/.local/state/optimum_temperature/ -
+door_state.json, location.json, day_plan.json, .cache.sqlite. Single directory,
+no cache/state split. The directory is held in Config (src/constants.py) and
+derived from Path.home(), never from the working directory.
+
+Why:
+- Bare relative paths (Path("location.json")) resolve against the CWD. Under
+  cron the CWD is $HOME, so the app would read and write a second set of files
+  there, silently losing door state on every run. No error is raised.
+- XDG Base Directory Specification: ~/.local/state is for facts a program keeps
+  between runs and cannot recompute. door_state.json is exactly that - is_open
+  and last_alert_at describe the physical world and have no other source.
+- State must not sit in the working tree. git clean / a fresh clone would
+  destroy it. location.json and .cache.sqlite were already committed by
+  accident, which demonstrates the risk.
+- One Config value means all three cache modules change together.
+
+Ruled out:
+- Repo root via Path(__file__). Easier to inspect while learning, but keeps
+  unrecoverable state inside a git repo and needs .gitignore entries plus
+  untracking the two files already committed.
+- Strict XDG cache/state split (day_plan.json + .cache.sqlite under
+  ~/.cache/optimum_temperature/). More correct - the cache directory carries a
+  promise that its contents are safe to delete - but the whole payoff is
+  reclaiming ~40KB, at the cost of a second config knob and a second code path.
+  ~/.local/state is the conservative directory: never wrong, only tidier than
+  required.
+
+Open: tests must not touch the real files. An env-var override on the Config
+directory is the likely fix. Not decided yet.

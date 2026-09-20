@@ -1,8 +1,18 @@
+import os
 from dataclasses import dataclass
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 # this only ever runs in England, so the timezone is fixed rather than configurable
 LONDON = ZoneInfo("Europe/London")
+
+# State lives outside the repo. A bare relative path resolves against the working
+# directory, and cron runs with that set to $HOME, so the app would quietly keep a
+# second set of files there and forget the door state on every run.
+# ~/.local/state is the XDG home for facts a program keeps between runs and cannot
+# recompute - which is exactly what door_state.json holds.
+_STATE_HOME = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state"
+STATE_DIR = Path(_STATE_HOME) / "optimum_temperature"
 
 
 @dataclass(frozen=True)

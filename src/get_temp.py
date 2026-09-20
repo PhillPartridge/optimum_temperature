@@ -1,4 +1,4 @@
-from constants import Config
+from constants import STATE_DIR, Config
 import openmeteo_requests
 
 import requests_cache
@@ -8,7 +8,8 @@ from retry_requests import retry
 def _build_session():
     """Cached, retrying session shared by every call to the weather API."""
     config = Config()
-    cache_session = requests_cache.CachedSession(".cache", expire_after=3600)
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_session = requests_cache.CachedSession(STATE_DIR / "cache", expire_after=3600)
     return retry(
         cache_session,
         retries=config.api_retry_limit,
